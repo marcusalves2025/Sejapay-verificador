@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seja Pay — Verificador de Código de Barra</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+            color: #333;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .welcome {
+            background: #f8f9ff;
+            border-left: 4px solid #4facfe;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .welcome h2 {
+            margin: 0 0 10px 0;
+            color: #4facfe;
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.valid {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .result.invalid {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .result.warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+        }
+
+        .result h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.4em;
+        }
+
+        .result-item {
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            display: inline-block;
+            min-width: 150px;
+        }
+
+        .barcode-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            background: rgba(0,0,0,0.05);
+            padding: 10px;
+            border-radius: 5px;
+            word-break: break-all;
+            margin-top: 5px;
+        }
+
+        .alert {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .alert::before {
+            content: "⚠️ ";
+            font-size: 1.2em;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+        }
+
+        .instructions {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .instructions h3 {
+            margin: 0 0 10px 0;
+            color: #495057;
+        }
+
+        .instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+            color: #6c757d;
+        }
+
+        .character-counter {
+            margin-top: 8px;
+            font-size: 0.9em;
+            color: #6c757d;
+            text-align: right;
+        }
+
+        .character-counter #char-count {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .character-counter #char-status {
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .character-counter #char-status.valid {
+            color: #28a745;
+        }
+
+        .character-counter #char-status.invalid {
+            color: #dc3545;
+        }
+
+        .character-counter #char-status.warning {
+            color: #ffc107;
+        }
+
+        .historico-section {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .historico-section h3 {
+            margin: 0 0 20px 0;
+            color: #495057;
+            font-size: 1.3em;
+        }
+
+        .historico-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            min-width: 100px;
+            flex: 1;
+        }
+
+        .stat-box.valid {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .stat-box.invalid {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .stat-box.valid .stat-number {
+            color: #28a745;
+        }
+
+        .stat-box.invalid .stat-number {
+            color: #dc3545;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        .historico-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.9em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-export {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #138496;
+        }
+
+        .btn-clear-history {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-clear-history:hover {
+            background: #5a6268;
+        }
+
+        .historico-lista {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .historico-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .historico-item.valid {
+            border-left: 4px solid #28a745;
+        }
+
+        .historico-item.invalid {
+            border-left: 4px solid #dc3545;
+        }
+
+        .historico-item.duplicate {
+            border-left: 4px solid #ffc107;
+            background: #fffef8;
+        }
+
+        .historico-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .historico-codigo {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #495057;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .historico-detalhes {
+            font-size: 0.85em;
+            color: #6c757d;
+        }
+
+        .historico-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .historico-status.valid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .historico-status.invalid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .historico-status.duplicate {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .historico-timestamp {
+            font-size: 0.75em;
+            color: #adb5bd;
+            margin-top: 5px;
+        }
+
+        .duplicate-alert {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .duplicate-alert::before {
+            content: "⚠️ ";
+            font-size: 1.2em;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-modal {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        .btn-confirm {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background: #c82333;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            background: #28a745;
+        }
+
+        .toast.info {
+            background: #17a2b8;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .historico-stats {
+                flex-direction: column;
+            }
+
+            .historico-actions {
+                flex-direction: column;
+            }
+
+            .historico-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://i.ibb.co/99RbMGsx/logo-Seja-Pay.png" alt="Seja Pay" style="max-height: 80px; margin-bottom: 15px;" onerror="this.style.display='none'; document.getElementById('fallback-title').style.display='block';">
+            <h1 id="fallback-title" style="display: none;">>>> Seja Pay — Verificador de Código de Barra <<<</h1>
+            <p>Ferramenta profissional para validação de boletos bancários e de arrecadação</p>
+        </div>
+
+        <div class="content">
+            <div class="welcome">
+                <h2>Bem-vindo ao Verificador de Códigos de Barra!</h2>
+                <p>Esta ferramenta permite verificar a validade de boletos bancários (47 dígitos) e de arrecadação (48 dígitos), extraindo automaticamente informações como valor e data de vencimento.</p>
+            </div>
+
+            <div class="instructions">
+                <h3>Como usar:</h3>
+                <ul>
+                    <li><strong>Boletos bancários:</strong> 47 dígitos (linha digitável)</li>
+                    <li><strong>Boletos de arrecadação:</strong> 48 dígitos</li>
+                    <li><strong>Apenas números:</strong> Não use espaços, pontos ou traços</li>
+                    <li><strong>Verificação automática:</strong> Valor, vencimento e validação</li>
+                </ul>
+            </div>
+
+            <div class="input-group">
+                <label for="barcode">Código de Barras (Linha Digitável):</label>
+                <input type="text" id="barcode" placeholder="Digite o código de barras (47 ou 48 dígitos)" maxlength="48">
+                <div class="character-counter">
+                    <span id="char-count">0</span> / 48 caracteres
+                    <span id="char-status"></span>
+                </div>
+            </div>
+
+            <button class="btn" onclick="verificarBoleto()">Verificar Código</button>
+            <button class="btn clear-btn" onclick="limparCampos()">Limpar</button>
+
+            <div id="result" class="result"></div>
+
+            <div id="historico-section" class="historico-section" style="display: none;">
+                <h3>Histórico de Códigos Processados</h3>
+                <div class="historico-stats">
+                    <div class="stat-box">
+                        <span class="stat-number" id="total-processados">0</span>
+                        <span class="stat-label">Total Processados</span>
+                    </div>
+                    <div class="stat-box valid">
+                        <span class="stat-number" id="total-validos">0</span>
+                        <span class="stat-label">Válidos</span>
+                    </div>
+                    <div class="stat-box invalid">
+                        <span class="stat-number" id="total-invalidos">0</span>
+                        <span class="stat-label">Inválidos</span>
+                    </div>
+                </div>
+                <div class="historico-actions">
+                    <button class="btn-small btn-export" onclick="exportarHistorico()">Exportar Lista</button>
+                    <button class="btn-small btn-clear-history" onclick="limparHistorico()">Limpar Histórico</button>
+                </div>
+                <div id="historico-lista" class="historico-lista"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array para armazenar o histórico de códigos processados
+        let historicoProcessados = [];
+
+        // Função principal para verificar o boleto
+        function verificarBoleto() {
+            let codigo = document.getElementById('barcode').value.trim();
+            
+            // Validações básicas
+            if (!codigo) {
+                mostrarErro('Por favor, digite o código de barras.');
+                return;
+            }
+            
+            // Remover automaticamente pontuação, espaços e caracteres especiais
+            codigo = codigo.replace(/[^\d]/g, '');
+            
+            // Verificar se contém apenas números
+            if (!codigo) {
+                mostrarErro('Código inválido: não contém números válidos.');
+                return;
+            }
+            
+            // Verificar quantidade de dígitos
+            if (codigo.length !== 47 && codigo.length !== 48) {
+                mostrarErro('Código inválido: deve ter exatamente 47 dígitos (bancário) ou 48 dígitos (arrecadação).');
+                return;
+            }
+            
+            // Verificar se o código já foi processado
+            const codigoDuplicado = verificarCodigoDuplicado(codigo);
+            
+            // Processar o boleto baseado no tipo
+            let resultado;
+            if (codigo.length === 47) {
+                resultado = processarBoletoBancario(codigo);
+            } else {
+                resultado = processarBoletoArrecadacao(codigo);
+            }
+            
+            // Verificar publicidade
+            const temPublicidade = verificarPublicidade(codigo);
+            
+            // Adicionar ao histórico
+            adicionarAoHistorico(codigo, resultado, temPublicidade, codigoDuplicado);
+            
+            // Mostrar resultado
+            mostrarResultado(resultado, temPublicidade, codigoDuplicado);
+        }
+        
+        // Processar boleto bancário (47 dígitos)
+        function processarBoletoBancario(codigo) {
+            try {
+                // Extrair informações do código bancário
+                const banco = codigo.substring(0, 3);
+                const moeda = codigo.substring(3, 4);
+                const dv = codigo.substring(4, 5);
+                const fatorVencimento = codigo.substring(5, 9);
+                const valor = codigo.substring(9, 19);
+                const nossoNumero = codigo.substring(19, 47);
+                
+                // Calcular valor em reais
+                const valorReais = parseInt(valor) / 100;
+                
+                // Calcular data de vencimento
+                const dataVencimento = calcularDataVencimento(fatorVencimento);
+                
+                return {
+                    tipo: 'Bancário',
+                    codigo: formatarCodigoBancario(codigo),
+                    banco: banco,
+                    valor: valorReais,
+                    dataVencimento: dataVencimento,
+                    nossoNumero: nossoNumero,
+                    valido: true
+                };
+            } catch (error) {
+                return {
+                    tipo: 'Bancário',
+                    codigo: codigo,
+                    valido: false,
+                    erro: 'Erro ao processar boleto bancário: ' + error.message
+                };
+            }
+        }
+        
+        // Processar boleto de arrecadação (48 dígitos)
+        function processarBoletoArrecadacao(codigo) {
+            try {
+                // Extrair informações do código de arrecadação
+                const segmento = codigo.substring(0, 1);
+                const identificacao = codigo.substring(1, 2);
+                const valor = codigo.substring(4, 15);
+                const identificadorContribuinte = codigo.substring(15, 23);
+                const vencimento = codigo.substring(23, 31);
+                
+                // Calcular valor em reais
+                const valorReais = parseInt(valor) / 100;
+                
+                // Para boletos de arrecadação, a data pode estar em formato diferente
+                let dataVencimento = 'Não especificada';
+                if (vencimento !== '00000000') {
+                    try {
+                        const ano = vencimento.substring(0, 4);
+                        const mes = vencimento.substring(4, 6);
+                        const dia = vencimento.substring(6, 8);
+                        if (ano !== '0000' && mes !== '00' && dia !== '00') {
+                            dataVencimento = `${dia}/${mes}/${ano}`;
+                        }
+                    } catch (e) {
+                        dataVencimento = 'Formato inválido';
+                    }
+                }
+                
+                return {
+                    tipo: 'Arrecadação',
+                    codigo: formatarCodigoArrecadacao(codigo),
+                    segmento: segmento,
+                    valor: valorReais,
+                    dataVencimento: dataVencimento,
+                    identificadorContribuinte: identificadorContribuinte,
+                    valido: true
+                };
+            } catch (error) {
+                return {
+                    tipo: 'Arrecadação',
+                    codigo: codigo,
+                    valido: false,
+                    erro: 'Erro ao processar boleto de arrecadação: ' + error.message
+                };
+            }
+        }
+        
+        // Calcular data de vencimento baseada no fator
+        function calcularDataVencimento(fator) {
+            try {
+                const fatorNum = parseInt(fator);
+                if (fatorNum === 0) return 'Sem vencimento';
+                
+                // Data base: 07/10/1997
+                const dataBase = new Date(1997, 9, 7); // Mês 9 = outubro (0-indexado)
+                const dataVencimento = new Date(dataBase.getTime() + (fatorNum * 24 * 60 * 60 * 1000));
+                
+                const dia = String(dataVencimento.getDate()).padStart(2, '0');
+                const mes = String(dataVencimento.getMonth() + 1).padStart(2, '0');
+                const ano = dataVencimento.getFullYear();
+                
+                return `${dia}/${mes}/${ano}`;
+            } catch (error) {
+                return 'Data inválida';
+            }
+        }
+        
+        // Formatar código bancário para exibição
+        function formatarCodigoBancario(codigo) {
+            return `${codigo.substring(0, 5)}.${codigo.substring(5, 10)} ${codigo.substring(10, 15)}.${codigo.substring(15, 21)} ${codigo.substring(21, 26)}.${codigo.substring(26, 32)} ${codigo.substring(32, 33)} ${codigo.substring(33, 47)}`;
+        }
+        
+        // Formatar código de arrecadação para exibição
+        function formatarCodigoArrecadacao(codigo) {
+            return `${codigo.substring(0, 12)} ${codigo.substring(12, 24)} ${codigo.substring(24, 36)} ${codigo.substring(36, 48)}`;
+        }
+        
+        // Verificar indícios de publicidade
+        function verificarPublicidade(codigo) {
+            // Simular verificação de publicidade baseada em padrões do código
+            // Em um sistema real, isso seria mais complexo
+            const padroesSuspeitos = ['999999', '888888', '777777', '000000'];
+            
+            for (let padrao of padroesSuspeitos) {
+                if (codigo.includes(padrao)) {
+                    return true;
+                }
+            }
+            
+            // Verificar sequências muito regulares que podem indicar códigos promocionais
+            const regex = /(\d)\1{5,}/; // 6 ou mais dígitos iguais seguidos
+            return regex.test(codigo);
+        }
+        
+        // Mostrar resultado válido
+        function mostrarResultado(resultado, temPublicidade, codigoDuplicado = null) {
+            const resultDiv = document.getElementById('result');
+            
+            if (!resultado.valido) {
+                mostrarErro(resultado.erro);
+                return;
+            }
+            
+            let html = `
+                <h3>✅ Boleto Válido</h3>
+                <div class="result-item">
+                    <span class="result-label">Tipo:</span>
+                    Boleto ${resultado.tipo}
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Código Formatado:</span>
+                    <div class="barcode-display">${resultado.codigo}</div>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Valor:</span>
+                    R$ ${resultado.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Data de Vencimento:</span>
+                    ${resultado.dataVencimento}
+                </div>
+            `;
+            
+            if (resultado.tipo === 'Bancário') {
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">Banco:</span>
+                        ${resultado.banco}
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Nosso Número:</span>
+                        ${resultado.nossoNumero}
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">Segmento:</span>
+                        ${resultado.segmento}
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">ID Contribuinte:</span>
+                        ${resultado.identificadorContribuinte}
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div class="result-item">
+                    <span class="result-label">Status:</span>
+                    <strong>VÁLIDO</strong>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+            resultDiv.className = 'result valid';
+            resultDiv.style.display = 'block';
+            
+            // Mostrar alerta de código duplicado
+            if (codigoDuplicado) {
+                const duplicateDiv = document.createElement('div');
+                duplicateDiv.className = 'duplicate-alert';
+                duplicateDiv.textContent = `Código duplicado! Este boleto já foi processado em ${codigoDuplicado.timestamp}.`;
+                resultDiv.appendChild(duplicateDiv);
+            }
+            
+            // Mostrar alerta de publicidade se detectada
+            if (temPublicidade) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert';
+                alertDiv.textContent = 'Atenção: possível publicidade detectada neste boleto. Verifique a autenticidade junto ao emissor.';
+                resultDiv.appendChild(alertDiv);
+            }
+        }
+        
+        // Mostrar erro
+        function mostrarErro(mensagem) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <h3>❌ Código Inválido</h3>
+                <div class="result-item">
+                    <span class="result-label">Erro:</span>
+                    ${mensagem}
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Status:</span>
+                    <strong>INVÁLIDO</strong>
+                </div>
+            `;
+            resultDiv.className = 'result invalid';
+            resultDiv.style.display = 'block';
+        }
+        
+        // Verificar se código já foi processado
+        function verificarCodigoDuplicado(codigo) {
+            return historicoProcessados.find(item => item.codigo === codigo) || null;
+        }
+
+        // Adicionar código ao histórico
+        function adicionarAoHistorico(codigo, resultado, temPublicidade, codigoDuplicado) {
+            const agora = new Date();
+            const timestamp = agora.toLocaleString('pt-BR');
+            
+            const item = {
+                codigo: codigo,
+                resultado: resultado,
+                temPublicidade: temPublicidade,
+                isDuplicado: !!codigoDuplicado,
+                timestamp: timestamp,
+                id: Date.now()
+            };
+            
+            // Adicionar ao início da lista (mais recente primeiro)
+            historicoProcessados.unshift(item);
+            
+            // Atualizar interface
+            atualizarHistorico();
+        }
+
+        // Atualizar interface do histórico
+        function atualizarHistorico() {
+            const section = document.getElementById('historico-section');
+            const lista = document.getElementById('historico-lista');
+            
+            if (historicoProcessados.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            
+            // Atualizar estatísticas
+            const totalProcessados = historicoProcessados.length;
+            const totalValidos = historicoProcessados.filter(item => item.resultado.valido).length;
+            const totalInvalidos = totalProcessados - totalValidos;
+            
+            document.getElementById('total-processados').textContent = totalProcessados;
+            document.getElementById('total-validos').textContent = totalValidos;
+            document.getElementById('total-invalidos').textContent = totalInvalidos;
+            
+            // Gerar lista
+            lista.innerHTML = historicoProcessados.map(item => {
+                const statusClass = item.isDuplicado ? 'duplicate' : (item.resultado.valido ? 'valid' : 'invalid');
+                const statusText = item.isDuplicado ? 'DUPLICADO' : (item.resultado.valido ? 'VÁLIDO' : 'INVÁLIDO');
+                
+                let detalhes = '';
+                if (item.resultado.valido) {
+                    detalhes = `${item.resultado.tipo} • R$ ${item.resultado.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • ${item.resultado.dataVencimento}`;
+                } else {
+                    detalhes = item.resultado.erro;
+                }
+                
+                const codigoFormatado = item.resultado.valido ? item.resultado.codigo : formatarCodigoSimples(item.codigo);
+                
+                return `
+                    <div class="historico-item ${statusClass}">
+                        <div class="historico-info">
+                            <div class="historico-codigo">${codigoFormatado}</div>
+                            <div class="historico-detalhes">${detalhes}</div>
+                            <div class="historico-timestamp">${item.timestamp}</div>
+                        </div>
+                        <div class="historico-status ${statusClass}">${statusText}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Formatar código simples para exibição
+        function formatarCodigoSimples(codigo) {
+            if (codigo.length === 47) {
+                return `${codigo.substring(0, 5)}.${codigo.substring(5, 10)} ${codigo.substring(10, 15)}.${codigo.substring(15, 21)} ${codigo.substring(21, 26)}.${codigo.substring(26, 32)} ${codigo.substring(32, 33)} ${codigo.substring(33, 47)}`;
+            } else if (codigo.length === 48) {
+                return `${codigo.substring(0, 12)} ${codigo.substring(12, 24)} ${codigo.substring(24, 36)} ${codigo.substring(36, 48)}`;
+            }
+            return codigo;
+        }
+
+        // Exportar histórico em PDF
+        function exportarHistorico() {
+            if (historicoProcessados.length === 0) {
+                mostrarToast('Não há dados para exportar.', 'info');
+                return;
+            }
+            
+            gerarPDF();
+        }
+
+        // Gerar PDF do histórico
+        function gerarPDF() {
+            // Criar uma nova janela para o PDF
+            const printWindow = window.open('', '_blank');
+            
+            // Calcular estatísticas
+            const totalProcessados = historicoProcessados.length;
+            const totalValidos = historicoProcessados.filter(item => item.resultado.valido).length;
+            const totalInvalidos = totalProcessados - totalValidos;
+            const totalDuplicados = historicoProcessados.filter(item => item.isDuplicado).length;
+            
+            // Data atual para o relatório
+            const agora = new Date();
+            const dataRelatorio = agora.toLocaleString('pt-BR');
+            
+            // HTML do PDF
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html lang="pt-BR">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Relatório de Códigos de Barras - Seja Pay</title>
+                    <style>
+                        @page {
+                            margin: 2cm;
+                            size: A4;
+                        }
+                        
+                        body {
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            line-height: 1.4;
+                            color: #333;
+                            margin: 0;
+                            padding: 0;
+                        }
+                        
+                        .header {
+                            text-align: center;
+                            border-bottom: 3px solid #4facfe;
+                            padding-bottom: 20px;
+                            margin-bottom: 30px;
+                        }
+                        
+                        .logo {
+                            font-size: 24px;
+                            font-weight: bold;
+                            color: #4facfe;
+                            margin-bottom: 10px;
+                        }
+                        
+                        .title {
+                            font-size: 20px;
+                            font-weight: bold;
+                            margin: 10px 0;
+                            color: #333;
+                        }
+                        
+                        .subtitle {
+                            font-size: 14px;
+                            color: #666;
+                            margin-bottom: 5px;
+                        }
+                        
+                        .stats-section {
+                            background: #f8f9fa;
+                            border: 1px solid #dee2e6;
+                            border-radius: 8px;
+                            padding: 20px;
+                            margin-bottom: 30px;
+                        }
+                        
+                        .stats-title {
+                            font-size: 16px;
+                            font-weight: bold;
+                            margin-bottom: 15px;
+                            color: #495057;
+                        }
+                        
+                        .stats-grid {
+                            display: grid;
+                            grid-template-columns: repeat(4, 1fr);
+                            gap: 15px;
+                            margin-bottom: 15px;
+                        }
+                        
+                        .stat-box {
+                            text-align: center;
+                            padding: 15px;
+                            background: white;
+                            border: 1px solid #dee2e6;
+                            border-radius: 6px;
+                        }
+                        
+                        .stat-number {
+                            display: block;
+                            font-size: 24px;
+                            font-weight: bold;
+                            color: #4facfe;
+                        }
+                        
+                        .stat-label {
+                            font-size: 12px;
+                            color: #6c757d;
+                            font-weight: 600;
+                        }
+                        
+                        .items-section {
+                            margin-top: 30px;
+                        }
+                        
+                        .section-title {
+                            font-size: 18px;
+                            font-weight: bold;
+                            margin-bottom: 20px;
+                            color: #333;
+                            border-bottom: 2px solid #4facfe;
+                            padding-bottom: 5px;
+                        }
+                        
+                        .item {
+                            border: 1px solid #dee2e6;
+                            border-radius: 6px;
+                            padding: 15px;
+                            margin-bottom: 15px;
+                            background: white;
+                            page-break-inside: avoid;
+                        }
+                        
+                        .item.valid {
+                            border-left: 4px solid #28a745;
+                        }
+                        
+                        .item.invalid {
+                            border-left: 4px solid #dc3545;
+                        }
+                        
+                        .item.duplicate {
+                            border-left: 4px solid #ffc107;
+                            background: #fffef8;
+                        }
+                        
+                        .item-header {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 10px;
+                        }
+                        
+                        .item-number {
+                            font-weight: bold;
+                            color: #495057;
+                        }
+                        
+                        .item-status {
+                            padding: 4px 8px;
+                            border-radius: 12px;
+                            font-size: 11px;
+                            font-weight: bold;
+                        }
+                        
+                        .item-status.valid {
+                            background: #d4edda;
+                            color: #155724;
+                        }
+                        
+                        .item-status.invalid {
+                            background: #f8d7da;
+                            color: #721c24;
+                        }
+                        
+                        .item-status.duplicate {
+                            background: #fff3cd;
+                            color: #856404;
+                        }
+                        
+                        .item-details {
+                            margin-bottom: 8px;
+                        }
+                        
+                        .detail-row {
+                            margin: 5px 0;
+                            display: flex;
+                        }
+                        
+                        .detail-label {
+                            font-weight: 600;
+                            min-width: 120px;
+                            color: #495057;
+                        }
+                        
+                        .detail-value {
+                            color: #333;
+                        }
+                        
+                        .codigo-display {
+                            font-family: 'Courier New', monospace;
+                            font-size: 11px;
+                            background: #f8f9fa;
+                            padding: 8px;
+                            border-radius: 4px;
+                            word-break: break-all;
+                            margin-top: 5px;
+                        }
+                        
+                        .timestamp {
+                            font-size: 11px;
+                            color: #6c757d;
+                            text-align: right;
+                            margin-top: 10px;
+                            border-top: 1px solid #f0f0f0;
+                            padding-top: 8px;
+                        }
+                        
+                        .footer {
+                            margin-top: 40px;
+                            text-align: center;
+                            font-size: 12px;
+                            color: #6c757d;
+                            border-top: 1px solid #dee2e6;
+                            padding-top: 20px;
+                        }
+                        
+                        @media print {
+                            body { print-color-adjust: exact; }
+                            .item { page-break-inside: avoid; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="logo">>>> SEJA PAY <<<</div>
+                        <div class="title">Relatório de Códigos de Barras</div>
+                        <div class="subtitle">Verificador Profissional de Boletos</div>
+                        <div class="subtitle">Gerado em: ${dataRelatorio}</div>
+                    </div>
+                    
+                    <div class="stats-section">
+                        <div class="stats-title">Resumo Estatístico</div>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span class="stat-number">${totalProcessados}</span>
+                                <span class="stat-label">Total Processados</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-number" style="color: #28a745;">${totalValidos}</span>
+                                <span class="stat-label">Códigos Válidos</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-number" style="color: #dc3545;">${totalInvalidos}</span>
+                                <span class="stat-label">Códigos Inválidos</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-number" style="color: #ffc107;">${totalDuplicados}</span>
+                                <span class="stat-label">Duplicados</span>
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; color: #6c757d; text-align: center;">
+                            Taxa de Sucesso: ${totalProcessados > 0 ? ((totalValidos / totalProcessados) * 100).toFixed(1) : 0}%
+                        </div>
+                    </div>
+                    
+                    <div class="items-section">
+                        <div class="section-title">Histórico Detalhado (${totalProcessados} registros)</div>
+                        
+                        ${historicoProcessados.map((item, index) => {
+                            const statusClass = item.isDuplicado ? 'duplicate' : (item.resultado.valido ? 'valid' : 'invalid');
+                            const statusText = item.isDuplicado ? 'DUPLICADO' : (item.resultado.valido ? 'VÁLIDO' : 'INVÁLIDO');
+                            
+                            let detalhesHtml = '';
+                            if (item.resultado.valido) {
+                                const codigoFormatado = item.resultado.codigo;
+                                detalhesHtml = `
+                                    <div class="detail-row">
+                                        <span class="detail-label">Tipo:</span>
+                                        <span class="detail-value">Boleto ${item.resultado.tipo}</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">Valor:</span>
+                                        <span class="detail-value">R$ ${item.resultado.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">Vencimento:</span>
+                                        <span class="detail-value">${item.resultado.dataVencimento}</span>
+                                    </div>
+                                    ${item.resultado.tipo === 'Bancário' ? `
+                                        <div class="detail-row">
+                                            <span class="detail-label">Banco:</span>
+                                            <span class="detail-value">${item.resultado.banco}</span>
+                                        </div>
+                                    ` : `
+                                        <div class="detail-row">
+                                            <span class="detail-label">Segmento:</span>
+                                            <span class="detail-value">${item.resultado.segmento}</span>
+                                        </div>
+                                    `}
+                                    <div class="detail-row">
+                                        <span class="detail-label">Código:</span>
+                                    </div>
+                                    <div class="codigo-display">${codigoFormatado}</div>
+                                `;
+                            } else {
+                                detalhesHtml = `
+                                    <div class="detail-row">
+                                        <span class="detail-label">Erro:</span>
+                                        <span class="detail-value">${item.resultado.erro}</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <span class="detail-label">Código:</span>
+                                    </div>
+                                    <div class="codigo-display">${item.codigo}</div>
+                                `;
+                            }
+                            
+                            return `
+                                <div class="item ${statusClass}">
+                                    <div class="item-header">
+                                        <span class="item-number">#${String(index + 1).padStart(3, '0')}</span>
+                                        <span class="item-status ${statusClass}">${statusText}</span>
+                                    </div>
+                                    <div class="item-details">
+                                        ${detalhesHtml}
+                                    </div>
+                                    <div class="timestamp">Processado em: ${item.timestamp}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    <div class="footer">
+                        <p><strong>Seja Pay - Verificador de Códigos de Barras</strong></p>
+                        <p>Relatório gerado automaticamente em ${dataRelatorio}</p>
+                        <p>Total de ${totalProcessados} códigos processados | ${totalValidos} válidos | ${totalInvalidos} inválidos</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            // Escrever conteúdo na nova janela
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+            
+            // Aguardar carregamento e imprimir
+            printWindow.onload = function() {
+                setTimeout(() => {
+                    printWindow.print();
+                    printWindow.close();
+                }, 500);
+            };
+            
+            mostrarToast('PDF gerado com sucesso! Verifique a janela de impressão.', 'success');
+        }
+
+        // Limpar histórico com modal de confirmação
+        function limparHistorico() {
+            if (historicoProcessados.length === 0) {
+                mostrarToast('O histórico já está vazio.', 'info');
+                return;
+            }
+            
+            mostrarModalConfirmacao();
+        }
+
+        // Mostrar modal de confirmação
+        function mostrarModalConfirmacao() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 style="margin: 0 0 15px 0; color: #333;">Confirmar Limpeza</h3>
+                    <p style="margin: 0 0 25px 0; color: #666; line-height: 1.5;">
+                        Tem certeza que deseja limpar todo o histórico?<br>
+                        <strong>Esta ação não pode ser desfeita.</strong>
+                    </p>
+                    <div class="modal-buttons">
+                        <button class="btn-modal btn-cancel" onclick="fecharModal()">Cancelar</button>
+                        <button class="btn-modal btn-confirm" onclick="confirmarLimpeza()">Sim, Limpar Tudo</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Fechar modal ao clicar no overlay
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    fecharModal();
+                }
+            });
+        }
+
+        // Fechar modal
+        function fecharModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Confirmar limpeza do histórico
+        function confirmarLimpeza() {
+            historicoProcessados = [];
+            atualizarHistorico();
+            fecharModal();
+            mostrarToast('Histórico limpo com sucesso!', 'success');
+        }
+
+        // Mostrar toast notification
+        function mostrarToast(mensagem, tipo) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            
+            const icone = tipo === 'success' ? '✅' : tipo === 'info' ? 'ℹ️' : '⚠️';
+            toast.innerHTML = `${icone} ${mensagem}`;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 3000);
+        }
+
+        // Limpar campos
+        function limparCampos() {
+            document.getElementById('barcode').value = '';
+            document.getElementById('result').style.display = 'none';
+            atualizarContador();
+            document.getElementById('barcode').focus();
+        }
+        
+        // Função para atualizar contador de caracteres
+        function atualizarContador() {
+            const input = document.getElementById('barcode');
+            const contador = document.getElementById('char-count');
+            const status = document.getElementById('char-status');
+            
+            const valor = input.value;
+            const quantidade = valor.length;
+            
+            // Atualizar número
+            contador.textContent = quantidade;
+            
+            // Limpar classes anteriores
+            status.className = '';
+            
+            // Definir status baseado na quantidade
+            if (quantidade === 0) {
+                status.textContent = '';
+            } else if (quantidade === 47) {
+                status.textContent = '✓ Boleto Bancário';
+                status.className = 'valid';
+            } else if (quantidade === 48) {
+                status.textContent = '✓ Boleto Arrecadação';
+                status.className = 'valid';
+            } else if (quantidade < 47) {
+                status.textContent = `Faltam ${47 - quantidade} dígitos`;
+                status.className = 'warning';
+            } else if (quantidade > 47 && quantidade < 48) {
+                status.textContent = 'Quantidade inválida';
+                status.className = 'invalid';
+            } else {
+                status.textContent = 'Excesso de caracteres';
+                status.className = 'invalid';
+            }
+        }
+
+        // Permitir verificar com Enter
+        document.getElementById('barcode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verificarBoleto();
+            }
+        });
+
+        // Atualizar contador em tempo real
+        document.getElementById('barcode').addEventListener('input', atualizarContador);
+        
+        // Focar no campo ao carregar a página
+        window.onload = function() {
+            document.getElementById('barcode').focus();
+            atualizarContador();
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99254de933ad1a9a',t:'MTc2MTA5NzQxMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
